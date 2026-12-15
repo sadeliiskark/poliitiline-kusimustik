@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eesti poliitiline kompass</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#dcdcd4;--acc:#2255a4;--accfg:#fff;--grid:#cfcfc6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecece6;--mut:#a3a39b;--card:#222220;--bd:#3a3a36;--acc:#7da3e8;--accfg:#111;--grid:#4a4a45;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:1.2em 0 .4em}
+p.sub,.note{color:var(--mut);font-size:.9rem}
+.section{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q p{margin:0 0 8px}
+.opts{display:grid;grid-template-columns:1fr;gap:6px}
+.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:block;text-align:left;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;font-weight:500}
+.opts input:checked+span{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.opts input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice label{background:var(--bg);border:1px solid var(--bd);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:.92rem}
+.choice input{accent-color:var(--acc)}
+.text-other{width:100%;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.legend{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut);gap:8px}
+button{background:var(--acc);color:var(--accfg);border:0;border-radius:10px;padding:12px 22px;font-size:1rem;font-weight:600;cursor:pointer;margin:14px 8px 0 0}
+button.secondary{background:#62625c}
+#msg{color:#c0392b;min-height:1.4em;margin-top:8px}
+#res{display:none}
+svg{width:100%;height:auto;max-width:520px;display:block;margin:0 auto}
+svg text{fill:var(--fg);font-family:inherit}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.tog{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;margin:6px 0 10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.hidden{display:none}
+.note{line-height:1.5}
+.agreement{border-top:1px solid var(--bd);margin-top:18px;padding-top:12px}
+@media(max-width:480px){main{padding:16px 12px 36px}.opts{gap:5px}.opts span{font-size:.92rem;padding:9px 10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Eesti poliitiline kompass</h1>
+<p class="sub">Vasta küsimustele ja vaata, millisele Eesti Riigikogu erakonnale sinu poliitilised vaated kõige lähemal on.</p>
+
+<div class="section">
+<p>Lugupeetud õpilane, olen Gustav Adolfi Gümnaasiumi G2 R õppesuuna õpilane Säde Liis Kärk ning teen oma uurimistöö noorte ja politika teemal. Palun täita anonüümne ankeet.</p>
+<p class="note">Küsimustik on anonüümne. Vasta ausalt, lähtudes enda isiklikest arvamustest. Õigeid ega valesid vastuseid ei ole.</p>
+</div>
+
+<section class="section" id="generalSection">
+<h2>1. Üldandmed ja poliitiline huvi</h2>
+<div id="generalQuestions"></div>
+</section>
+
+<section class="section" id="mediaSection">
+<h2>2. Sotsiaalmeedia ja poliitika</h2>
+<p class="note">Kui sa ei puutu poliitiliste postitustega sotsiaalmeedias kokku, jäta see osa vahele.</p>
+<div id="mediaQuestions"></div>
+</section>
+
+<section class="section">
+<h2>3. Poliitilised väited</h2>
+<p class="note">Vali iga väite puhul üks vastus skaalal „Ei nõustu üldse“ kuni „Täielikult nõustun“. Esimesed 16 väidet määravad poliitilise kompassi asukoha. Järgmised 4 lisaväidet on eraldi teemad ega mõjuta kompassi koordinaate. Erakondade sarnasuse arvutusse lähevad neist ainult need, mille kohta on erakonna seisukoht piisavalt selge.</p>
+<div id="qs"></div>
+ <p class="note">Lisaväidete erakondade seisukohad põhinevad avalikel dokumentidel ja Riigikogu tegevusel. Kui erakonna kohta ei olnud piisavalt selget allikat, jäeti seisukoht arvutusest välja. Feminismi toetamise küsimust erakondade sarnasuse arvutusse ei kaasata, sest „feminism” võib tähendada eri inimestele erinevaid asju ning erakondade üldine soolise võrdõiguslikkuse poliitika ei tõenda automaatselt nende suhtumist sellesse mõistesse. Lisaväited ei mõjuta kompassi koordinaate.</p>
+<details class="note">
+ <summary>Lisaväidete allikad ja metoodika</summary>
+ <ul>
+  <li>Toiduainete käibemaks: <a href="https://www.err.ee/1609883530/riigikogu-ei-toetanud-toiduainete-kaibemaksu-langetamist" target="_blank" rel="noopener">ERR-i ülevaade 12.12.2025</a>; <a href="https://www.riigikogu.ee/pressiteated/riigikogu-eelinfo-kolmapaevaks-18-novembriks-3/" target="_blank" rel="noopener">Riigikogu teade EKRE eelnõu 1011 SE kohta</a>; <a href="https://www.sotsid.ee/category/maksupoliitika/" target="_blank" rel="noopener">SDE maksupoliitika avaldused</a>.</li>
+  <li>Automaks: <a href="https://www.riigikogu.ee/tegevus/eelnoud/c4f49e8e-a3c0-4863-bf0d-61cda55ee1d7/mootorsoidukimaksu-seaduse-kehtetuks-tunnistamise-seadus/" target="_blank" rel="noopener">EKRE eelnõu 592 SE</a>; <a href="https://www.riigikogu.ee/tegevus/eelnoud/f24648eb-2b03-47ea-b65d-fc890de4fc9b/isamaa-fraktsiooni-algatatud-mootorsoidukimaksu-seaduse-kehtetuks-tunnistamise-ja-liiklusseaduses-soiduautode-registreerimistasu-kehtetuks-tunnistamise-seaduse-eelnou-850-se/" target="_blank" rel="noopener">Isamaa eelnõu 850 SE</a>; <a href="https://www.sotsid.ee/lauri-laanemets-automaksu-eesmark-on-maksustada-luksust-mitte-maainimeste-esmavajadust/" target="_blank" rel="noopener">SDE avaldus automaksu kohta</a>.</li>
+  <li>Tuumaenergia: <a href="https://www.riigikogu.ee/pressiteated/riigikogu-vottis-vastu-tuumaenergia-ja-ohutuse-seaduse/" target="_blank" rel="noopener">Riigikogu teade seaduse vastuvõtmise kohta</a>; <a href="https://www.riigikogu.ee/tegevus/tooulevaade/haaletused/haaletustulemused-kohalolekukontroll/f7275b23-61ab-44ba-a82d-cb1047578e9a/" target="_blank" rel="noopener">17.06.2026 hääletustulemus</a>; <a href="https://www.valitsus.ee/valitsuse-eesmargid-ja-tegevused/valitsemise-alused/koalitsioonilepe-2025-2027/energiajulgeolek" target="_blank" rel="noopener">2025–2027 koalitsioonilepe</a>.</li>
+ </ul>
+</details>
+</section>
+
+<button id="go" type="button">Näita tulemust</button>
+<button id="reset" type="button" class="secondary">Alusta uuesti</button>
+<div id="msg" role="alert"></div>
+
+<section id="res" class="section">
+<h2>Sinu koht poliitilisel kaardil</h2>
+<div class="tog">
+<label><input type="radio" name="ps" value="0" checked> Minu algsed koordinaadid</label>
+<label><input type="radio" name="ps" value="1"> Programmide põhjal soovitatud (normaliseeritud)</label>
+</div>
+<svg id="plot" viewBox="0 0 440 440" role="img" aria-label="Poliitilise kompassi kaart"></svg>
+<p id="coords" style="text-align:center;font-weight:600"></p>
+<h2>Erakondade seisukohtadega arvutatud sarnasus</h2>
+<div id="near2"></div>
+<h2>Lähim erakond kahemõõtmelisel kompassil</h2>
+<div id="near"></div>
+<div class="agreement">
+<p><b>Kas nõustud tulemusega ehk sellega, et sinu vaadetele on kõige lähemal arvutatud erakond?</b></p>
+<div class="choice">
+<label><input type="radio" name="agreeWithResult" value="Jah"> Jah</label>
+<label><input type="radio" name="agreeWithResult" value="Ei"> Ei</label>
+</div>
+<button id="sendAnswers" type="button">Saada vastused</button>
+<p id="sendStatus" class="note" role="status" aria-live="polite"></p>
+</div>
+</section>
+
+<p class="note">Mitteametlik uurimistöö küsimustik, mitte teaduslikult valideeritud poliitilise eelistuse test. Erakondade vastused on autori kodeering avalike dokumentide ja Riigikogu tegevuse põhjal, mitte erakondade enda kinnitus. Sarnasuse protsent näitab kattuvust ainult nende väidetega, mille kohta on erakonna seisukoht kodeeritud; see ei mõõda kogu programmi ega tähenda, et erakond kindlasti vastaja vaateid esindab. Mõni väide sisaldab mitut omavahel seotud teemat, mistõttu tulemust tuleb tõlgendada ligikaudsena. Ükski lühike test ei kata kogu erakonna programmi. Vastused saadetakse anonüümselt uurimistöö andmebaasi alles siis, kui vajutad nuppu „Saada vastused“.</p>
+</main>
+
+<script>
+// Supabase'i avalik publishable key. See on mõeldud veebilehel kasutamiseks.
+// Andmebaasi kaitseb RLS: anonüümselt on lubatud ainult INSERT, mitte vastuste lugemine.
+const SUPABASE_URL = "https://dxuigffiumlpgqpopnsb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_a79qRXsLHRQQ7XBqn-4OgQ_SiKqHHX5";
+let answersSubmitted = false;
+
+// Üldandmete küsimused vanast küsimustikust.
+const yesNo = ["Jah", "Ei"];
+const generalQuestions = [
+
+{
+    text:"Kui vana Te olete?",
+    type:"choice",
+    options:["15","16","17","18","19","20"]
+},
+
+{
+    text:"Mis on Teie sugu?",
+    type:"choice",
+    options:["Naine","Mees","Muu/ei soovi vastata"]
+},
+
+{
+    text:"Kui olete 2027. aasta 7. märtsiks täisealine, siis kas kavatsete osaleda Riigikogu valimistel?",
+    type:"choice",
+    options:["Jah","Ei","Pole selleks ajaks täisealine"]
+},
+
+{
+    text:"Kas kavatsete osaleda 2029. aasta kohaliku omavalitsuse volikogu valimistel?",
+    type:"choice",
+    options:["Jah","Ei","Ei ole kindel"]
+},
+{
+    text:"Kas kavatsete osaleda 2029. aasta Euroopa Parlamendi valimistel?",
+    type:"choice",
+    options:["Jah","Ei","Ei ole kindel"]
+},
+
+{
+    text:"Millist Eesti erakonda kõige rohkem toetate?",
+    type:"choice",
+    options:[
+        "Sotsiaaldemokraatlik Erakond",
+        "Isamaa Erakond",
+        "Eesti Keskerakond",
+        "Konservatiivne Rahvaerakond",
+        "Eesti 200",
+        "Eesti Reformierakond",
+        "Mitte ühtegi, mul puuduvad selleks vajalikud teadmised nende kohta",
+        "Mitte ühtegi, ühegi erakonna vaated ei ühti minu vaadetega"
+    ]
+},
+
+{
+    text:"Olen huvitatud poliitikast.",
+    type:"scale"
+},
+
+{
+    text:"Mu teadmised poliitika kohta on tugevad.",
+    type:"scale"
+},
+
+{
+    text:"Kuidas saate kõige rohkem infot poliitilistel teemadel?",
+    type:"choice",
+    options:[
+        "Uudised",
+        "Kool",
+        "Sotsiaalmeedia",
+        "Sõbrad",
+        "Vanemad",
+        "Muu"
+    ],
+    otherText:true
+},
+
+{
+    text:"Kas puutute kokku poliitiliste postitustega sotsiaalmeedias?",
+    type:"choice",
+    options:yesNo,
+    conditional:true
+}
+];
+
+// Tingimuslikud sotsiaalmeedia küsimused.
+const mediaQuestions = [
+ {text:"Missuguse poliitilise sisuga kokku puutud?",type:"multi",options:["Eesti poliitika","Teiste riikide poliitika","Ideoloogiatega seotud postitused"]},
+ {text:"Kui tihti näed sotsiaalmeedias poliitilist sisu?",type:"choice",options:["Kord kuus või vähem","Üks või paar korda nädalas","Iga päev","Suur osa minu voost on poliitilised postitused"]},
+ {text:"Sotsiaalmeedia on mõjutanud mu poliitilisi vaateid.",type:"scale"},
+ {text:"Enamus mu poliitilistest teadmistest tulenevad sotsiaalmeediast.",type:"scale"},
+ {text:"Nõustun enamiku poliitiliste postitustega, mida sotsiaalmeedias näen.",type:"scale"},
+ {text:"Puutun sotsiaalmeedias kokku poliitilise sisuga, mis on mulle humoorikas.",type:"scale"},
+ {text:"Puutun sotsiaalmeedias kokku poliitilise sisuga, mis mind ärritab.",type:"scale"},
+ {text:"Usun poliitilist sisu sotsiaalmeedias seda kontrollimata, kui see tundub üldiselt usaldusväärne.",type:"scale"},
+ {text:"Kui näen poliitilise sisuga postitust, millega nõustun, siis toetan seda (like, comment, repost, share).",type:"scale"}
+];
+const scaleOptions = ["Ei nõustu üldse","Osaliselt ei nõustu","Neutraalne","Osaliselt nõustun","Täielikult nõustun"];
+
+// 16 poliitilist väidet ja nende teljed pärinevad kasutaja lisatud uuemast Eesti poliitilise kompassi failist.
+var Q=[
+{a:"x",d:1,t:"Tulumaks peaks olema ühetaoline, ilma astmeteta."},
+{a:"x",d:-1,t:"Alampalk ei tohiks langeda alla 40% keskmisest palgast ning alampalk ja keskmine pension peaksid olema tulumaksuvabad."},
+{a:"x",d:1,t:"Headel aegadel tuleb raha kõrvale panna ja riigi kulutusi kontrolli all hoida, isegi kui see piirab uusi lubadusi."},
+{a:"x",d:-1,t:"Tervishoid peaks olema riiklikult planeeritud ja kasumile ning haiglatevahelisele konkurentsile mitte tuginema."},
+{a:"x",d:-1,t:"Strateegilised ettevõtted (energia, raudtee) peaksid jääma riigi omandisse."},
+{a:"x",d:1,t:"Majanduse nurgakivi on vaba turumajandus: eraomand, madalad maksud ja minimaalne riiklik reguleerimine."},
+{a:"x",d:-1,t:"Suurte varade, pärandi või ettevõtete varade lisamaksustamine on õiglane viis avalikke teenuseid ja riigikaitset rahastada."},
+{a:"x",d:-1,t:"Tasuta lasteaed, koolitoit ja maakondlik ühistransport peaksid olema kõigile tasuta."},
+{a:"y",d:1,t:"Samasoolistel paaridel peaks olema õigus abielluda."},
+{a:"y",d:-1,t:"Sisseränne ei tohi ohustada Eesti identiteeti ja püsimajäämist, seetõttu tuleb seda rangelt piirata."},
+{a:"y",d:1,t:"Rassismil ja ksenofoobial ei tohi Eestis olla kohta ning vähemusrahvustel peab olema toetatud võimalus oma keelt ja kultuuri hoida."},
+{a:"y",d:1,t:"Enne 1991. aastat Eestisse elama asunutele tuleks kodakondsus anda lihtsustatud korras ja Eestis sündinud lastele peaks see olema tagatud."},
+{a:"y",d:1,t:"Kirik ja riik peaksid olema lahus ning religioon ei tohiks poliitikas rolli mängida."},
+{a:"y",d:-1,t:"Kogu ühiskond peaks seadma pere loomise ja laste kasvatamise keskseks eesmärgiks, nii rahaliselt kui kultuuriliselt."},
+{a:"y",d:1,t:"Eesti liikmesus Euroopa Liidus on Eesti jätkumise tagatis."},
+{a:"y",d:-1,t:"Õppekeel lasteaedades ja koolides ning enamikus kõrghariduses peaks olema eesti keel."}
+];
+
+// Neli lisaväidet: neid kasutatakse erakondade sobivuse arvutamisel,
+// kuid need EI mõjuta majandusliku ega ühiskondliku kompassi koordinaate.
+// Feminismi küsimus on kõigile erakondadele null-väärtusega: seda ei võrrelda,
+// sest mõiste tähendus on mitmetine ja erakondade kohta puudub ühtne võrreldav mõõdik.
+var EXTRA_Q=[
+ {t:"Toiduainete käibemaksu tuleks langetada, isegi kui riik saab seetõttu vähem tulu."},
+ {t:"Iga-aastane automaks tuleks täielikult kaotada."},
+ {t:"Eesti peaks jätkama tuumaelektrijaama rajamise ettevalmistamist."},
+ {t:"Kas toetad feminismi?"}
+];
+var ALL_PARTY_Q=Q.concat(EXTRA_Q);
+
+
+// Erakondade koordinaadid ning vastuste kodeering pärinevad lisatud kompassi failist.
+var P0=[
+{n:"SDE",x:-10,y:10,c:"#d6303a"},{n:"Keskerakond",x:-7.5,y:-4.5,c:"#1a9e5a"},
+{n:"Reformierakond",x:10,y:5,c:"#d9a000"},{n:"Eesti 200",x:8,y:9,c:"#17a2b8"},
+{n:"Isamaa",x:8.5,y:-7,c:"#2d63c4"},{n:"EKRE",x:7.5,y:-10,c:"#8a5a2b"}];
+var P1=[
+{n:"SDE",x:-10,y:10,c:"#d6303a"},{n:"Keskerakond",x:-10,y:-1,c:"#1a9e5a"},
+{n:"Reformierakond",x:10,y:6.5,c:"#d9a000"},{n:"Eesti 200",x:5.5,y:10,c:"#17a2b8"},
+{n:"Isamaa",x:9.5,y:-7,c:"#2d63c4"},{n:"EKRE",x:6,y:-10,c:"#8a5a2b"}];
+// Erakondade seisukohad 16 algse ja 3 lisaväite kohta (−2…+2).
+// Lisaväidete kodeering: toidu käibemaks / automaks / tuumaenergia / feminism.
+// null = piisavalt selget ja kontrollitud erakonna seisukohta ei leitud.
+// Feminismi küsimus jäetakse kõigi erakondade puhul võrdlusest välja:
+// mõiste tähendus on mitmetine ning üldine soolise võrdõiguslikkuse poliitika
+// ei ole automaatselt samastatav erakonna suhtumisega feminismi.
+// Toidu KM: SDE +1 (2026 Riigikogu arutelu/hääletus), Keskerakond +2 (fraktsiooni ettepanek),
+// Reformierakond −2 (erakonna avalik seisukoht), Eesti 200 null (otsene seisukoht tuvastamata),
+// Isamaa +1 (esimehe avalik toetus; 2025 ERR), EKRE +2 (fraktsiooni eelnõu 1011 SE).
+// Automaks: SDE −1 (soovis maksu muuta, mitte kaotada), Keskerakond null (otsene kinnitus puudub),
+// Reformierakond −2 (maksu kehtestamise ja säilitamise seisukoht), Eesti 200 null,
+// Isamaa +2 (fraktsiooni eelnõud 850 SE ja 982 SE), EKRE +2 (fraktsiooni eelnõu 592 SE).
+// Tuumaenergia: SDE −1 (vastuhääl seadusele), Keskerakond 0 (varasem vastuseis ja 2026. a enamuse poolthääl),
+// Reformierakond +1, Eesti 200 +1 (koalitsioonilepe ja 2026. a hääletus),
+// Isamaa null (fraktsiooni selget toetavat seisukohta ei kodeeritud), EKRE +1 (programmilised ettevalmistused).
+var AM={"SDE":[-2,2,1,null,null,-2,2,null, 2,-1,2,1,2,-1,2,0, 1,-1,-1,null],
+"Keskerakond":[-2,2,-1,2,2,-2,2,2, null,1,2,2,null,1,2,1, 2,null,0,null],
+"Reformierakond":[2,-1,2,null,null,1,-1,-1, 1,0,1,null,null,-1,2,1, -2,-2,1,null],
+"Eesti 200":[-1,0,1,null,null,0,0,null, 2,-1,2,null,null,-1,2,1, null,null,1,null],
+"Isamaa":[-1,-1,1,null,null,2,-2,null, -2,2,0,-1,-2,2,1,2, 1,2,null,null],
+"EKRE":[2,null,-1,null,null,0,-2,null, -2,2,-2,-2,null,2,-2,2, 2,2,1,null]};
+
+var P=P0,UX=0,UY=0,AN=[],hasResult=false;
+var qs=document.getElementById("qs");
+var generalRoot=document.getElementById("generalQuestions");
+var mediaRoot=document.getElementById("mediaQuestions");
+
+function makeChoiceQuestion(text,name,options,type){
+ const d=document.createElement("div");d.className="q";
+ const p=document.createElement("p");p.textContent=text;d.appendChild(p);
+ const opts=document.createElement("div");opts.className=type==="scale"?"opts":"choice";
+ if(type==="scale"){
+  scaleOptions.forEach(function(option,index){
+   const label=document.createElement("label"),input=document.createElement("input");
+   input.type="radio";input.name=name;input.value=index+1;
+   label.appendChild(input);
+   const span=document.createElement("span");span.textContent=option;label.appendChild(span);
+   opts.appendChild(label);
+  });
+ } else {
+  (options||[]).forEach(function(v){
+   const label=document.createElement("label"),input=document.createElement("input");
+   input.type="radio";input.name=name;input.value=v;label.appendChild(input);
+   label.appendChild(document.createTextNode(" "+v));opts.appendChild(label);
+  });
+ }
+ d.appendChild(opts);return d;
+}
+generalQuestions.forEach(function(q,i){
+ const d=makeChoiceQuestion(q.text,"g"+i,q.options,q.type);
+ if(q.otherText){
+  const input=document.createElement("input");input.type="text";input.id="otherInfoSource";
+  input.className="text-other";input.placeholder="Kirjuta oma vastus siia";input.style.display="none";
+  d.appendChild(input);
+  d.addEventListener("change",function(){
+   const selected=d.querySelector('input[name="g'+i+'"]:checked');
+   input.style.display=selected&&selected.value==="Muu"?"block":"none";
+   if(!selected||selected.value!=="Muu")input.value="";
+   saveAll();
+  });
+  input.addEventListener("input",saveAll);
+ }
+ generalRoot.appendChild(d);
+});
+mediaQuestions.forEach(function(q,i){
+  const d=document.createElement("div");d.className="q";
+  const p=document.createElement("p");p.textContent=q.text;d.appendChild(p);
+  const opts=document.createElement("div");
+  opts.className=q.type==="scale"?"opts":"choice";
+  if(q.type==="scale"){
+   scaleOptions.forEach(function(option,index){
+    const label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");
+    input.type="radio";input.name="m"+i;input.value=index+1;span.textContent=option;
+    label.appendChild(input);label.appendChild(span);opts.appendChild(label);
+   });
+  } else {
+   q.options.forEach(function(option){
+    const label=document.createElement("label"),input=document.createElement("input");
+    input.type=q.type==="multi"?"checkbox":"radio";
+    input.name=q.type==="multi"?"m"+i+"[]":"m"+i;
+    input.value=option;label.appendChild(input);
+    label.appendChild(document.createTextNode(" "+option));opts.appendChild(label);
+   });
+  }
+  d.appendChild(opts);mediaRoot.appendChild(d);
+});
+ALL_PARTY_Q.forEach(function(q,i){
+ const d=document.createElement("div");d.className="q";
+ const p=document.createElement("p");p.textContent=(i+1)+". "+q.t;d.appendChild(p);
+ const opts=document.createElement("div");opts.className="opts";
+ scaleOptions.forEach(function(option,index){
+  const label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");
+  input.type="radio";input.name="q"+i;input.value=index+1;span.textContent=option;
+  label.appendChild(input);label.appendChild(span);opts.appendChild(label);
+ });
+ d.appendChild(opts);qs.appendChild(d);
+});
+
+function updateMedia(){
+ const picked=document.querySelector('input[name="g9"]:checked');
+ const show=!!picked&&picked.value==="Jah";
+ mediaRoot.parentElement.classList.toggle("hidden",!show);
+ mediaRoot.querySelectorAll("input").forEach(function(i){i.disabled=!show;if(!show)i.checked=false;});
+ saveAll();
+}
+generalRoot.addEventListener("change",updateMedia);
+
+function saveAll(){
+ const data={};
+ document.querySelectorAll('input[type="radio"]:checked').forEach(function(i){data[i.name]=i.value;});
+ document.querySelectorAll('input[type="checkbox"]:checked').forEach(function(i){
+  if(!Array.isArray(data[i.name]))data[i.name]=[];
+  data[i.name].push(i.value);
+ });
+ const other=document.getElementById("otherInfoSource");
+ if(other&&other.value.trim())data.otherInfoSource=other.value;
+ localStorage.setItem("politicalCompassAnswers",JSON.stringify(data));
+}
+function loadAll(){
+ let data={};try{data=JSON.parse(localStorage.getItem("politicalCompassAnswers")||"{}")}catch(e){}
+ Object.keys(data).forEach(function(name){
+  const matches=Array.from(document.querySelectorAll('input[name="'+name+'"]'));
+  if(Array.isArray(data[name])){
+   matches.forEach(function(el){el.checked=data[name].includes(el.value);});
+  }else{
+   const el=matches.find(x=>x.value===data[name]);
+   if(el)el.checked=true;
+  }
+ });
+ const other=document.getElementById("otherInfoSource");
+ if(other&&data.otherInfoSource){other.value=data.otherInfoSource;other.style.display="block";}
+ updateMedia();
+ // Reapply stored media answers after conditional visibility has been updated.
+ Object.keys(data).forEach(function(name){
+  const matches=Array.from(document.querySelectorAll('input[name="'+name+'"]'));
+  if(Array.isArray(data[name])){
+   matches.forEach(function(el){if(!el.disabled)el.checked=data[name].includes(el.value);});
+  }else{
+   const el=matches.find(x=>x.value===data[name]);
+   if(el&&!el.disabled)el.checked=true;
+  }
+ });
+saveAll();
+}
+document.addEventListener("change",saveAll);
+document.addEventListener("input",saveAll);
+loadAll();
+
+var S="http://www.w3.org/2000/svg";
+function px(x){return 20+(x+10)*20}
+function py(y){return 20+(10-y)*20}
+function el(n,a,t){var e=document.createElementNS(S,n);for(var k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;return e}
+function draw(ux,uy){
+ var s=document.getElementById("plot");s.innerHTML="";
+ s.appendChild(el("rect",{x:20,y:20,width:400,height:400,fill:"none",stroke:"var(--grid)"}));
+ s.appendChild(el("line",{x1:220,y1:20,x2:220,y2:420,stroke:"var(--grid)","stroke-width":2}));
+ s.appendChild(el("line",{x1:20,y1:220,x2:420,y2:220,stroke:"var(--grid)","stroke-width":2}));
+ s.appendChild(el("text",{x:220,y:436,"text-anchor":"middle","font-size":11},"← majanduslik vasak          parem →"));
+ s.appendChild(el("text",{x:220,y:14,"text-anchor":"middle","font-size":11},"liberaalne ↑"));
+ s.appendChild(el("text",{x:30,y:414,"font-size":11},"↓ konservatiivne"));
+ P.forEach(function(p){
+  s.appendChild(el("circle",{cx:px(p.x),cy:py(p.y),r:7,fill:p.c}));
+  var r=p.x>3;
+  s.appendChild(el("text",{x:px(p.x)+(r?-11:11),y:py(p.y)+4,"text-anchor":r?"end":"start","font-size":12,"font-weight":600},p.n));
+ });
+ s.appendChild(el("circle",{cx:px(ux),cy:py(uy),r:9,fill:"none",stroke:"var(--fg)","stroke-width":3}));
+ s.appendChild(el("text",{x:px(ux),y:py(uy)-14,"text-anchor":"middle","font-size":12,"font-weight":700},"Sina"));
+}
+function f1(v){return (Math.round(v*10)/10).toString().replace(".",",")}
+function sim(){return Object.keys(AM).map(function(n){
+ let s=0,c=0;AM[n].forEach(function(v,i){if(v!==null){s+=Math.abs(AN[i]-v);c++}});
+ return{n:n,m:100*(1-s/c/4),c:c};
+}).sort(function(a,b){return b.m-a.m})}
+function render(){
+ draw(UX,UY);
+ document.getElementById("coords").textContent="Majandus: "+f1(UX)+" | Ühiskond: "+f1(UY);
+ var L=P.map(function(p){return{p:p,d:Math.hypot(p.x-UX,p.y-UY)}}).sort(function(a,b){return a.d-b.d});
+ document.getElementById("near").innerHTML=L.map(function(o,i){
+  return '<div class="row"><span><i class="dot" style="background:'+o.p.c+'"></i>'+(i+1)+'. '+o.p.n+'</span><span>kaugus '+f1(o.d)+'</span></div>';
+ }).join("");
+ var col={};P0.forEach(function(p){col[p.n]=p.c});
+ document.getElementById("near2").innerHTML=sim().map(function(o,i){
+  return '<div class="row"><span><i class="dot" style="background:'+col[o.n]+'"></i>'+(i+1)+'. '+o.n+'</span><span>sarnasus '+Math.round(o.m)+'% ('+o.c+' väitel)</span></div>';
+ }).join("");
+}
+document.querySelectorAll('input[name="ps"]').forEach(function(i){i.onchange=function(){P=this.value==="1"?P1:P0;render()}});
+document.getElementById("go").onclick=function(){
+ let miss=0;AN=[];
+ ALL_PARTY_Q.forEach(function(q,i){
+  const c=document.querySelector('input[name="q'+i+'"]:checked');
+  if(!c){miss++;return;}
+  AN[i]=Number(c.value)-3;
+ });
+ const m=document.getElementById("msg");
+ if(miss){m.textContent="Vastamata poliitilisi väiteid: "+miss+".";return;}
+ // Kontrolli ka üldandmete kohustuslikke küsimusi.
+ const missingGeneral=generalQuestions.some(function(q,i){return !document.querySelector('input[name="g'+i+'"]:checked')});
+ if(missingGeneral){m.textContent="Palun vasta kõigile üldandmete küsimustele.";return;}
+ m.textContent="";
+ let sum={x:0,y:0},cnt={x:0,y:0};
+ Q.forEach(function(q,i){sum[q.a]+=(AN[i])*q.d;cnt[q.a]++;});
+ UX=Math.max(-10,Math.min(10,sum.x/(cnt.x*2)*10));
+ UY=Math.max(-10,Math.min(10,sum.y/(cnt.y*2)*10));
+ P=document.querySelector('input[name="ps"]:checked').value==="1"?P1:P0;
+ render();hasResult=true;
+ document.getElementById("res").style.display="block";
+ document.getElementById("res").scrollIntoView({behavior:"smooth"});
+ saveAll();
+};
+document.getElementById("reset").onclick=function(){
+ if(!confirm("Kas soovid kõik vastused kustutada ja alustada uuesti?"))return;
+ localStorage.removeItem("politicalCompassAnswers");
+ document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(function(i){i.checked=false;});
+ const other=document.getElementById("otherInfoSource");if(other){other.value="";other.style.display="none";}
+ document.getElementById("res").style.display="none";
+ hasResult=false;answersSubmitted=false;
+ const sendButton=document.getElementById("sendAnswers");
+ if(sendButton){sendButton.disabled=false;sendButton.textContent="Saada vastused";}
+ document.getElementById("sendStatus").textContent="";
+ document.getElementById("msg").textContent="";
+ mediaRoot.parentElement.classList.add("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+document.querySelectorAll('input[name="agreeWithResult"]').forEach(function(i){i.addEventListener("change",saveAll)});
+
+// Saadab kogu vastusekomplekti Supabase'i. Tabelis responses peab olema jsonb veerg answers.
+document.getElementById("sendAnswers").addEventListener("click", async function(){
+ const status=document.getElementById("sendStatus");
+ const button=this;
+ if(answersSubmitted){status.textContent="Sinu vastused on juba edukalt saadetud. Aitäh!";return;}
+ if(!hasResult){status.textContent="Palun arvuta enne oma tulemus.";return;}
+ const agreement=document.querySelector('input[name="agreeWithResult"]:checked');
+ if(!agreement){status.textContent="Palun vasta ka küsimusele, kas nõustud tulemusega.";return;}
+
+ const formAnswers={};
+ document.querySelectorAll('input[type="radio"]:checked').forEach(function(input){
+  formAnswers[input.name]=input.value;
+ });
+ document.querySelectorAll('input[type="checkbox"]:checked').forEach(function(input){
+  if(!Array.isArray(formAnswers[input.name]))formAnswers[input.name]=[];
+  formAnswers[input.name].push(input.value);
+ });
+ const other=document.getElementById("otherInfoSource");
+ if(other && other.value.trim()) formAnswers.otherInfoSource=other.value.trim();
+
+ const ranking=sim();
+ const mapRanking=P.map(function(p){return {party:p.n,distance:Math.hypot(p.x-UX,p.y-UY)};})
+  .sort(function(a,b){return a.distance-b.distance;});
+ const payload={
+  answers:{
+   questionnaire:formAnswers,
+   result:{
+    economic:UX,
+    sociocultural:UY,
+    coordinateModel:P===P1?"programmi_pohine":"algsed",
+    closestPartyByAnswers:ranking.length?ranking[0].n:null,
+    closestPartyOnMap:mapRanking.length?mapRanking[0].party:null,
+    answerSimilarity:ranking
+   }
+  }
+ };
+
+ button.disabled=true;
+ status.textContent="Saadan vastuseid...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/responses",{
+   method:"POST",
+   headers:{
+    "apikey":SUPABASE_PUBLISHABLE_KEY,
+    "Content-Type":"application/json",
+    "Prefer":"return=minimal"
+   },
+   body:JSON.stringify(payload)
+  });
+  if(!response.ok){
+   let detail="";
+   try{detail=await response.text();}catch(e){}
+   throw new Error("Andmebaas vastas veaga ("+response.status+"). "+detail);
+  }
+  answersSubmitted=true;
+  button.textContent="Vastused saadetud";
+  status.textContent="Aitäh! Sinu vastused on edukalt anonüümselt salvestatud.";
+ }catch(error){
+  button.disabled=false;
+  status.textContent="Vastuste saatmine ebaõnnestus. Kontrolli internetiühendust ja andmebaasi seadistust. "+error.message;
+ }
+});
+</script>
+</body>
+</html>
